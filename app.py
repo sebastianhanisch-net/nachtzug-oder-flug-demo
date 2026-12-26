@@ -79,15 +79,16 @@ ein anderer Weg billiger wird. Weiter unten: die **Kernfrage**, **🔧 Wie wir d
 """
 )
 
+# erklaerseite:einfach:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/nachtzug-oder-flug-erklaert.json, nicht von Hand ändern)
 with st.expander("💬 In einfachen Worten"):
     st.markdown(
         """
-Sie haben morgens einen Termin in einer anderen Stadt, und es gibt mehrere Wege dorthin. Jeder kostet Geld, Zeit und Schlaf. Die Demo rechnet alles in Euro um: den
-Fahrpreis, eine Hotelnacht, jede wache Stunde unterwegs zu Ihrem Zeitwert und jede fehlende Schlafstunde zu einem Gewicht, das Sie selbst wählen. Dann sagt sie,
-welcher Weg insgesamt am billigsten ist und wie viel der Nachtzug höchstens kosten darf, bevor ein anderer Weg billiger wird. Die Antwort hängt stark davon ab,
-wie gut Sie im Zug und im eigenen Bett schlafen. Alle Preise und Zeiten sind Annahmen zum Ausprobieren, keine echten Fahrpläne.
-"""
+Sie haben morgens einen Termin in einer anderen Stadt und mehrere Wege dorthin: den Nachtzug, den Tagzug am Vortag, den Frühflug oder den Flug am Vortag. Jeder kostet Geld, Zeit und Schlaf. Die Demo rechnet alles in Euro um: Fahrpreis, Hotel, jede wache Stunde unterwegs und jede Stunde Schlaf, die fehlt. So zeigt sie, welcher Weg insgesamt am günstigsten ist und wie teuer der Nachtzug höchstens sein darf, bevor ein anderer Weg billiger wird. Die Antwort hängt davon ab, wie Sie im Zug und im Bett schlafen und was Ihnen eine Stunde wert ist. Alle Preise und Zeiten sind Annahmen, keine echten Fahrpläne.
+
+[Ausführlich und verständlich erklärt, mit Fachteil](https://sebastianhanisch.net/nachtzug-oder-flug-erklaert.html)
+        """
     )
+# erklaerseite:einfach:end
 
 st.caption("🔗 Die Adresszeile oben spiegelt Ihre aktuelle Konfiguration wider – einfach kopieren, um ein Szenario zu teilen.")
 
@@ -129,7 +130,9 @@ a = _analysis(settings)
 # --- Ergebnis ------------------------------------------------------------------------------------------------------------------------------
 
 st.markdown("## 🎯 Ergebnis")
-m1, m2, m3, m4 = st.columns(4)
+# Zwei mal zwei: vier Kennzahlen in einer Zeile wurden in schmalen Fenstern abgeschnitten („Nach…“).
+m1, m2 = st.columns(2)
+m3, m4 = st.columns(2)
 m1.metric("Am billigsten insgesamt", C.WEG_KURZ[a.sieger[0]] if len(a.sieger) == 1 else C.GLEICHSTAND_NAME)
 if a.hoechstpreis is None:
     m2.metric("Höchstpreis Nachtzug", "–", help="Auf dieser Strecke gibt es keinen Nachtzug.")
@@ -141,7 +144,7 @@ elif a.hoechstpreis < -M.TOL:
     m3.caption("Gesetzt durch: " + ", ".join(C.WEG_KURZ[k] for k in a.bindend))
     m4.metric("Nachtzugpreis", euro(a.nz_preis))
 else:
-    m2.metric("Höchstpreis Nachtzug", euro(a.hoechstpreis), help="Bis zu diesem Fahrpreis ist der Nachtzug insgesamt nicht teurer als jeder andere Weg.")
+    m2.metric("Höchstpreis Nachtzug", euro(a.hoechstpreis), help="Bis zu diesem Fahrpreis ist der Nachtzug insgesamt nicht teurer als der günstigste andere Weg.")
     m3.metric("Aufpreis-Obergrenze", aufpreis_anzeige(a.hoechstpreis, M.flugpreis(a.p.d_km)),
               help="Höchstpreis minus Flugticket. Die Grenze ist das Minimum über alle anderen Wege.")
     m3.caption("Gesetzt durch: " + ", ".join(C.WEG_KURZ[k] for k in a.bindend))
@@ -251,10 +254,10 @@ with st.expander("⚠️ Annahmen, Grenzen und bekannte Probleme"):
     st.markdown(C.ANNAHMEN_MD)
 
 with st.expander("📐 Mathematische Formulierung"):
+    # erklaerseite:lesehilfe:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/nachtzug-oder-flug-erklaert.json, nicht von Hand ändern)
     st.markdown(
         r"""
-**Lesehilfe.** Gegeben sind die Entfernung, die vier Wege mit ihren Preisen und Zeiten, die Schlafqualität und die Gewichte des Reisenden. Gesucht ist der Weg mit den
-kleinsten Gesamtkosten und der höchste Nachtzugpreis, bei dem der Nachtzug nicht teurer ist als jeder andere Weg.
+**Lesehilfe.** Gegeben sind die Entfernung, vier Wege mit ihren Preisen und Zeiten, die Schlafqualität und die Gewichte der reisenden Person. Gesucht ist der Weg mit den kleinsten Gesamtkosten und der höchste Nachtzugpreis, bei dem der Nachtzug insgesamt nicht teurer ist als der günstigste andere Weg.
 
 | Symbol | Bedeutung |
 |---|---|
@@ -262,14 +265,17 @@ kleinsten Gesamtkosten und der höchste Nachtzugpreis, bei dem der Nachtzug nich
 | $D$ | Entfernung in km |
 | $P_w$, $H_w$ | Fahrpreis, Hotelpreis |
 | $P_{Flug}$ | Preis des Flugtickets, $60 + 0{,}10\,D$ Euro |
-| $t_{Zug}$ | Fahrzeit des Nachtzugs in Stunden |
 | $t_w$ | wache Reisestunden |
-| $B = 7{,}5$ | Schlafbedarf in Stunden |
-| $q_Z$, $q_B$ | Schlafqualität im Zug, im Bett (0 bis 1) |
-| $\delta_w$ | Schlafdefizit $B - $ wirksamer Schlaf |
+| $t_{Zug}$ | Fahrzeit des Nachtzugs in Stunden |
+| $B$ | Schlafbedarf in Stunden, hier 7,5 |
+| $q_Z$, $q_B$ | Schlafqualität im Zug, im Bett (zwischen 0 und 1) |
+| $\delta_w$ | fehlender Schlaf in Stunden |
 | $Z$, $\sigma$ | Zeitwert in Euro je Stunde, Schlafwert |
-"""
+
+[Schritt für Schritt erklärt, mit Modell und Formeln](https://sebastianhanisch.net/nachtzug-oder-flug-erklaert.html#fachleute)
+        """
     )
+    # erklaerseite:lesehilfe:end
     st.latex(r"K_w = P_w + H_w + Z\,\big(t_w + \sigma\,\delta_w\big), \qquad \text{Sieger} = \arg\min_w K_w")
     st.latex(r"\delta_{NZ} = B - \min\!\big(B,\; q_Z\,(t_{Zug} - 2)\big), \qquad t_{Zug} = D/90 \in [7{,}5,\ 11{,}5]")
     st.latex(r"\delta_{FF} = B - \min\!\big(B,\; q_B\,(\text{Aufbruch} + 1)\big), \qquad \delta_{TV} = \delta_{FV} = B - \min(B,\; 8\,q_B)")
